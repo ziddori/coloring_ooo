@@ -1,4 +1,4 @@
-const CACHE = "coloring-owunwan-v5";
+const CACHE = "coloring-owunwan-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,7 +28,21 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const req = e.request;
+  const isDoc = req.mode === "navigate" || req.destination === "document" || req.url.endsWith("/") || req.url.endsWith("index.html");
+  if (isDoc) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });
