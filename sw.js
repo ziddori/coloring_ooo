@@ -1,4 +1,4 @@
-const CACHE = "coloring-owunwan-v11";
+const CACHE = "coloring-owunwan-v12";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,13 +7,21 @@ const ASSETS = [
   "./icon-512.png?v=8",
   "./apple-touch-icon.png?v=8",
   "./assets/GowunDodum.woff",
-  "./assets/swim-data.js",
-  "./assets/run-data.js",
-  "./assets/crossfit-data.js"
+  "./assets/swim-data.js?v=12",
+  "./assets/run-data.js?v=12",
+  "./assets/crossfit-data.js?v=12"
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE).then((c) =>
+      Promise.all(
+        ASSETS.map((url) =>
+          fetch(new Request(url, { cache: "reload" })).then((res) => c.put(url, res))
+        )
+      )
+    )
+  );
   self.skipWaiting();
 });
 
@@ -32,7 +40,7 @@ self.addEventListener("fetch", (e) => {
   const isDoc = req.mode === "navigate" || req.destination === "document" || req.url.endsWith("/") || req.url.endsWith("index.html");
   if (isDoc) {
     e.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: "no-store" }))
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
