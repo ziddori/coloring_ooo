@@ -1,4 +1,4 @@
-const CACHE = "coloring-owunwan-v8";
+const CACHE = "coloring-owunwan-v9";
 const ASSETS = [
   "./",
   "./index.html",
