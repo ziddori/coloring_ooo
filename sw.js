@@ -1,4 +1,4 @@
-const CACHE = "coloring-owunwan-v13";
+const CACHE = "coloring-owunwan-v14";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const ASSETS = [
   "./assets/swim-data.js?v=13",
   "./assets/run-data.js?v=13",
   "./assets/crossfit-data.js?v=13",
-  "./assets/gym-data.js?v=13"
+  "./assets/gym-data.js?v=14"
 ];
 
 self.addEventListener("install", (e) => {
