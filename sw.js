@@ -1,4 +1,4 @@
-const CACHE = "coloring-owunwan-v12";
+const CACHE = "coloring-owunwan-v13";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,9 +7,10 @@ const ASSETS = [
   "./icon-512.png?v=8",
   "./apple-touch-icon.png?v=8",
   "./assets/GowunDodum.woff",
-  "./assets/swim-data.js?v=12",
-  "./assets/run-data.js?v=12",
-  "./assets/crossfit-data.js?v=12"
+  "./assets/swim-data.js?v=13",
+  "./assets/run-data.js?v=13",
+  "./assets/crossfit-data.js?v=13",
+  "./assets/gym-data.js?v=13"
 ];
 
 self.addEventListener("install", (e) => {

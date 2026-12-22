@@ -649,6 +649,10 @@ body {
       <span>크로스핏</span>
       <span class="setup-check">✓</span>
     </button>
+    <button type="button" class="setup-option" data-sport="gym">
+      <span>헬스</span>
+      <span class="setup-check">✓</span>
+    </button>
   </div>
 
   <button type="button" class="setup-start" id="setupStartBtn" disabled>시작하기</button>
@@ -738,17 +742,19 @@ body {
 
 <div class="toast" id="toast"></div>
 
-<script src="assets/swim-data.js?v=12"></script>
-<script src="assets/run-data.js?v=12"></script>
-<script src="assets/crossfit-data.js?v=12"></script>
+<script src="assets/swim-data.js?v=13"></script>
+<script src="assets/run-data.js?v=13"></script>
+<script src="assets/crossfit-data.js?v=13"></script>
+<script src="assets/gym-data.js?v=13"></script>
 <script>
-const ALL_SPORTS = ["swim", "run", "crossfit"];
-const SPORT_LABELS = { swim: "수영", run: "런", crossfit: "크로스핏" };
-const SPORT_COUNTS = { swim: 31, run: 31, crossfit: 31 };
+const ALL_SPORTS = ["swim", "run", "crossfit", "gym"];
+const SPORT_LABELS = { swim: "수영", run: "런", crossfit: "크로스핏", gym: "헬스" };
+const SPORT_COUNTS = { swim: 31, run: 31, crossfit: 31, gym: 31 };
 const SHEET_URLS = {
   swim: "assets/swim-sheet.png",
   run: "assets/run-sheet.png",
-  crossfit: "assets/crossfit-sheet.png"
+  crossfit: "assets/crossfit-sheet.png",
+  gym: "assets/gym-sheet.png"
 };
 const SHEET_CELL = 360;
 const SHEET_COLS = 6;
