@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="컬러링 오운완">
-<link rel="manifest" href="manifest.json?v=21">
+<link rel="manifest" href="manifest.json?v=22">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=16">
 <style>
 @font-face {
@@ -801,6 +801,7 @@ let selectedColor = PASTEL_COLORS[5];
 let selectedPattern = "solid";
 let undoStack = [];
 let studioReady = false;
+let studioOpenToken = 0;
 
 const canvas = document.getElementById("paintCanvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -1135,6 +1136,15 @@ function makePatternData(color, patternType) {
   return { size: T, data: buf };
 }
 
+function clearStudioCanvas() {
+  ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+  colorCtx.fillStyle = "#FFFFFF";
+  colorCtx.fillRect(0, 0, SIZE, SIZE);
+  inkCtx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+}
+
 function composite() {
   ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
   ctx.fillStyle = "#FFFFFF";
@@ -1169,9 +1179,11 @@ function computeOutsideMask() {
 }
 
 async function openStudio(d) {
+  const token = ++studioOpenToken;
   studioReady = false;
   activeDateKey = dateKey(currentSport, viewYear, viewMonth, d);
   undoStack = [];
+  clearStudioCanvas();
   document.getElementById("studioTitle").textContent = `${viewMonth + 1}월 ${d}일 · ${SPORT_LABELS[currentSport]}`;
   const savedRaw = localStorage.getItem(activeDateKey);
   let saved = null;
@@ -1181,6 +1193,7 @@ async function openStudio(d) {
 
   try {
     const sheetImg = await getSheet(currentSport);
+    if (token !== studioOpenToken) return;
     const { sx, sy } = spriteCellPos(currentSport, viewYear, viewMonth, d);
     const tmp = document.createElement("canvas");
     tmp.width = SIZE; tmp.height = SIZE;
@@ -1227,8 +1240,10 @@ async function openStudio(d) {
     colorCtx.fillRect(0, 0, SIZE, SIZE);
     if (saved && saved.img) {
       const savedImg = await loadImage(saved.img);
+      if (token !== studioOpenToken) return;
       colorCtx.drawImage(savedImg, 0, 0, SIZE, SIZE);
     }
+    if (token !== studioOpenToken) return;
     studioReady = true;
     composite();
   } catch (err) {
@@ -1343,12 +1358,18 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     localStorage.setItem(activeDateKey, JSON.stringify({ img: hasColor ? out : null, note, colored: hasColor }));
     showToast("달력에 저장했어요!");
   }
+  studioOpenToken++;
+  studioReady = false;
   document.getElementById("studioModal").classList.remove("open");
+  clearStudioCanvas();
   renderCalendar();
 });
 
 document.getElementById("closeStudio").addEventListener("click", () => {
+  studioOpenToken++;
+  studioReady = false;
   document.getElementById("studioModal").classList.remove("open");
+  clearStudioCanvas();
 });
 
 document.querySelectorAll(".pattern-btn").forEach(btn => {
