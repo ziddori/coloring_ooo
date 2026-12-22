@@ -1,16 +1,16 @@
-const CACHE = "coloring-owunwan-v19";
+const CACHE = "coloring-owunwan-v20";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=17",
+  "./manifest.json?v=20",
   "./icon-192.png?v=16",
   "./icon-512.png?v=16",
   "./apple-touch-icon.png?v=16",
   "./assets/GowunDodum.woff",
-  "./assets/swim-data.js?v=17",
-  "./assets/run-data.js?v=16",
-  "./assets/crossfit-data.js?v=18",
-  "./assets/gym-data.js?v=16"
+  "./assets/swim-data.js?v=20",
+  "./assets/run-data.js?v=20",
+  "./assets/crossfit-data.js?v=20",
+  "./assets/gym-data.js?v=20"
 ];
 
 self.addEventListener("install", (e) => {
