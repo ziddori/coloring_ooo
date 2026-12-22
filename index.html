@@ -48,7 +48,7 @@ html, body {
 }
 
 body {
-  padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
 }
 
 /* ---------- First Screen: Multi-select Sport Picker ---------- */
@@ -349,29 +349,64 @@ body {
 
 .day-panel-btn:active { transform: scale(0.95); }
 
-.backup-row {
-  margin-top: 14px;
+.top-right {
+  position: relative;
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 8px;
 }
 
-.backup-btn {
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 10px;
+.menu-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-soft);
-  font-family: "GowunDodumCustom", "Pretendard", sans-serif;
-  font-size: 13px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.backup-btn:active {
-  background: var(--surface);
-  color: var(--ink);
+.menu-btn:active { background: var(--surface); transform: scale(0.93); }
+
+.top-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 140px;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
 }
+
+.top-menu.open { display: flex; }
+
+.top-menu-item {
+  width: 100%;
+  text-align: left;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: "GowunDodumCustom", "Pretendard", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.top-menu-item:active { background: var(--surface); }
 
 /* ---------- Coloring Studio Modal ---------- */
 .modal-backdrop {
@@ -381,7 +416,7 @@ body {
   z-index: 100;
   display: none;
   flex-direction: column;
-  padding: 12px 14px calc(20px + env(safe-area-inset-bottom));
+  padding: calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
   overflow-y: auto;
 }
 
@@ -620,7 +655,15 @@ body {
       <select class="sport-select" id="sportSelect" aria-label="운동 종목 선택"></select>
       <span class="dropdown-arrow">▾</span>
     </div>
-    <div class="count-pill" id="streakBadge">이번 달 0일</div>
+    <div class="top-right">
+      <div class="count-pill" id="streakBadge">이번 달 0일</div>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴">⋯</button>
+      <div class="top-menu" id="topMenu">
+        <button type="button" class="top-menu-item" id="exportBtn">백업 저장</button>
+        <button type="button" class="top-menu-item" id="importBtn">백업 불러오기</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
   </div>
 
   <div class="month-nav">
@@ -641,12 +684,6 @@ body {
       <div class="day-panel-memo empty" id="panelMemo">메모가 없어요</div>
     </div>
     <button type="button" class="day-panel-btn" id="panelActionBtn" style="display:none;">색칠하기</button>
-  </div>
-
-  <div class="backup-row">
-    <button type="button" class="backup-btn" id="exportBtn">백업 저장</button>
-    <button type="button" class="backup-btn" id="importBtn">백업 불러오기</button>
-    <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
 </section>
 
@@ -1283,7 +1320,19 @@ document.getElementById("nextMonth").addEventListener("click", () => {
   renderCalendar();
 });
 
+const menuBtn = document.getElementById("menuBtn");
+const topMenu = document.getElementById("topMenu");
+menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  topMenu.classList.toggle("open");
+});
+document.addEventListener("click", () => {
+  topMenu.classList.remove("open");
+});
+topMenu.addEventListener("click", (e) => e.stopPropagation());
+
 document.getElementById("exportBtn").addEventListener("click", () => {
+  topMenu.classList.remove("open");
   const data = {};
   let count = 0;
   for (let i = 0; i < localStorage.length; i++) {
@@ -1312,6 +1361,7 @@ document.getElementById("exportBtn").addEventListener("click", () => {
 });
 
 document.getElementById("importBtn").addEventListener("click", () => {
+  topMenu.classList.remove("open");
   document.getElementById("importFile").click();
 });
 
