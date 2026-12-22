@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="컬러링 오운완">
-<link rel="manifest" href="manifest.json?v=20">
+<link rel="manifest" href="manifest.json?v=21">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=16">
 <style>
 @font-face {
@@ -719,7 +719,7 @@ body {
 
     <div class="canvas-stage">
       <div class="canvas-frame">
-        <canvas id="paintCanvas" width="420" height="420"></canvas>
+        <canvas id="paintCanvas" width="960" height="960"></canvas>
       </div>
     </div>
 
@@ -805,6 +805,7 @@ let studioReady = false;
 const canvas = document.getElementById("paintCanvas");
 const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const SIZE = 420;
+const DISPLAY_SIZE = 960;
 
 const colorCanvas = document.createElement("canvas");
 colorCanvas.width = SIZE;
@@ -812,8 +813,8 @@ colorCanvas.height = SIZE;
 const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
 
 const inkCanvas = document.createElement("canvas");
-inkCanvas.width = SIZE;
-inkCanvas.height = SIZE;
+inkCanvas.width = DISPLAY_SIZE;
+inkCanvas.height = DISPLAY_SIZE;
 const inkCtx = inkCanvas.getContext("2d", { willReadFrequently: true });
 
 let barrierMask = new Uint8Array(SIZE * SIZE);
@@ -1135,11 +1136,13 @@ function makePatternData(color, patternType) {
 }
 
 function composite() {
-  ctx.clearRect(0, 0, SIZE, SIZE);
+  ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
   ctx.fillStyle = "#FFFFFF";
-  ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.drawImage(colorCanvas, 0, 0);
-  ctx.drawImage(inkCanvas, 0, 0);
+  ctx.fillRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(colorCanvas, 0, 0, SIZE, SIZE, 0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+  ctx.drawImage(inkCanvas, 0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
 }
 
 function computeOutsideMask() {
@@ -1184,20 +1187,38 @@ async function openStudio(d) {
     const tc = tmp.getContext("2d", { willReadFrequently: true });
     tc.fillStyle = "#FFFFFF";
     tc.fillRect(0, 0, SIZE, SIZE);
+    tc.imageSmoothingEnabled = true;
+    tc.imageSmoothingQuality = "high";
     tc.drawImage(sheetImg, sx, sy, SHEET_CELL, SHEET_CELL, 0, 0, SIZE, SIZE);
-    ctx.drawImage(tmp, 0, 0);
 
     const baseData = tc.getImageData(0, 0, SIZE, SIZE);
-    const inkData = inkCtx.createImageData(SIZE, SIZE);
     barrierMask = new Uint8Array(SIZE * SIZE);
     for (let i = 0; i < SIZE * SIZE; i++) {
       const p = i * 4;
       const lum = 0.299 * baseData.data[p] + 0.587 * baseData.data[p + 1] + 0.114 * baseData.data[p + 2];
-      if (lum < 185) {
-        barrierMask[i] = 1;
+      if (lum < 185) barrierMask[i] = 1;
+    }
+
+    const inkTmp = document.createElement("canvas");
+    inkTmp.width = DISPLAY_SIZE; inkTmp.height = DISPLAY_SIZE;
+    const itc = inkTmp.getContext("2d", { willReadFrequently: true });
+    itc.imageSmoothingEnabled = true;
+    itc.imageSmoothingQuality = "high";
+    itc.fillStyle = "#FFFFFF";
+    itc.fillRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+    itc.drawImage(sheetImg, sx, sy, SHEET_CELL, SHEET_CELL, 0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+    const hiData = itc.getImageData(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+    const inkData = inkCtx.createImageData(DISPLAY_SIZE, DISPLAY_SIZE);
+    for (let i = 0; i < DISPLAY_SIZE * DISPLAY_SIZE; i++) {
+      const p = i * 4;
+      const lum = 0.299 * hiData.data[p] + 0.587 * hiData.data[p + 1] + 0.114 * hiData.data[p + 2];
+      const alpha = Math.min(255, Math.max(0, Math.round((248 - lum) * 1.18)));
+      if (alpha > 0) {
         inkData.data[p] = 25; inkData.data[p + 1] = 25; inkData.data[p + 2] = 24;
-        inkData.data[p + 3] = Math.min(255, Math.max(0, Math.round((210 - lum) * 2.3)));
-      } else inkData.data[p + 3] = 0;
+        inkData.data[p + 3] = alpha;
+      } else {
+        inkData.data[p + 3] = 0;
+      }
     }
     inkCtx.putImageData(inkData, 0, 0);
     computeOutsideMask();
@@ -1312,7 +1333,13 @@ document.getElementById("saveBtn").addEventListener("click", () => {
   if (!hasColor && !note) { localStorage.removeItem(activeDateKey); showToast("기록을 비웠어요"); }
   else {
     composite();
-    const out = canvas.toDataURL("image/jpeg", 0.85);
+    const saveC = document.createElement("canvas");
+    saveC.width = SIZE; saveC.height = SIZE;
+    const sCtx = saveC.getContext("2d");
+    sCtx.imageSmoothingEnabled = true;
+    sCtx.imageSmoothingQuality = "high";
+    sCtx.drawImage(canvas, 0, 0, DISPLAY_SIZE, DISPLAY_SIZE, 0, 0, SIZE, SIZE);
+    const out = saveC.toDataURL("image/jpeg", 0.85);
     localStorage.setItem(activeDateKey, JSON.stringify({ img: hasColor ? out : null, note, colored: hasColor }));
     showToast("달력에 저장했어요!");
   }
