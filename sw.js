@@ -1,15 +1,15 @@
-const CACHE = "coloring-owunwan-v22";
+const CACHE = "coloring-owunwan-v23";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=22",
+  "./manifest.json?v=23",
   "./icon-192.png?v=16",
   "./icon-512.png?v=16",
   "./apple-touch-icon.png?v=16",
   "./assets/GowunDodum.woff",
   "./assets/swim-data.js?v=20",
   "./assets/run-data.js?v=20",
-  "./assets/crossfit-data.js?v=20",
+  "./assets/crossfit-data.js?v=23",
   "./assets/gym-data.js?v=20"
 ];
 
